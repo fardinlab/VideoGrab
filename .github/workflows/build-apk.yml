@@ -1,23 +1,11 @@
-name: Build Download Social Video V5
-
-"on":
-  push:
-  workflow_dispatch:
-    inputs:
-      publish_release:
-        description: "Publish a signed public release (requires signing secrets)"
-        type: boolean
-        default: false
-
-permissions:
 name: Build Download Social Video V6
 
 "on":
-  push:
+  push: {}
   workflow_dispatch:
     inputs:
       publish_release:
-        description: "Publish a signed public release (requires signing secrets)"
+        description: Publish signed release
         type: boolean
         default: false
 
@@ -28,9 +16,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+
     outputs:
       signed: ${{ steps.signing.outputs.signed }}
       version: ${{ steps.project.outputs.version }}
+
     steps:
       - uses: actions/checkout@v4
 
@@ -43,10 +33,9 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
+      - uses: android-actions/setup-android@v4
 
-      - name: Install Android packages
+      - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
@@ -56,18 +45,18 @@ jobs:
       - name: Extract V6 project
         id: project
         run: |
-          test -f VideoGrab-Android-Source-v6.zip
+          ls -lb
           mkdir -p source
           unzip -o VideoGrab-Android-Source-v6.zip -d source
-          VERSION=$(sed -n "s/^[[:space:]]*versionName '\\([^']*\\)'.*/\\1/p" source/app/build.gradle)
+          VERSION=$(sed -n "s/^[[:space:]]*versionName '\([^']*\)'.*/\1/p" source/app/build.gradle)
           test -n "$VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Verify and bundle official engine
+      - name: Prepare downloader engine
         working-directory: source
         run: python3 tools/prepare_engine.py
 
-      - name: Configure optional stable signing
+      - name: Configure signing
         id: signing
         env:
           KEYSTORE_BASE64: ${{ secrets.VIDEOGRAB_KEYSTORE_BASE64 }}
@@ -78,14 +67,12 @@ jobs:
           if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
             umask 077
             printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/videograb.jks"
-            test -s "$RUNNER_TEMP/videograb.jks"
             echo "signed=true" >> "$GITHUB_OUTPUT"
           elif [ -n "$KEYSTORE_BASE64$STORE_PASSWORD$KEY_ALIAS$KEY_PASSWORD" ]; then
-            echo "All four signing secrets must be set."
+            echo "Incomplete signing secrets"
             exit 1
           else
             echo "signed=false" >> "$GITHUB_OUTPUT"
-            echo "Building debug APK only. A stable signing key is required for publishable updates."
           fi
 
       - name: Build APK
@@ -96,7 +83,6 @@ jobs:
           VIDEOGRAB_KEY_ALIAS: ${{ secrets.VIDEOGRAB_KEY_ALIAS }}
           VIDEOGRAB_KEY_PASSWORD: ${{ secrets.VIDEOGRAB_KEY_PASSWORD }}
         run: |
-          mkdir -p "$GITHUB_WORKSPACE/artifact"
           if [ "$SIGNED" = true ]; then
             export VIDEOGRAB_KEYSTORE="$RUNNER_TEMP/videograb.jks"
             gradle --no-daemon :app:assembleRelease
@@ -107,14 +93,12 @@ jobs:
           fi
           python3 tools/collect_apks.py "app/build/outputs/apk/$MODE" "$GITHUB_WORKSPACE/artifact"
           ls -lh "$GITHUB_WORKSPACE/artifact"
-          # Print APK sizes for selecting the right phone-specific file.
-          du -h "$GITHUB_WORKSPACE/artifact/"*.apk
 
       - name: Delete temporary signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/videograb.jks"
 
-      - name: Upload ARM64 APK (most modern phones)
+      - name: Upload ARM64 APK
         uses: actions/upload-artifact@v4
         with:
           name: Download-Social-Video-V6-arm64
@@ -135,7 +119,7 @@ jobs:
           path: artifact/VideoGrab-x86_64.apk
           if-no-files-found: error
 
-      - name: Upload universal APK
+      - name: Upload Universal APK
         uses: actions/upload-artifact@v4
         with:
           name: Download-Social-Video-V6-universal
@@ -143,30 +127,32 @@ jobs:
           if-no-files-found: error
 
   publish:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_release
     needs: build
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
+
     steps:
-      - name: Require stable signing
+      - name: Verify signing
         env:
           SIGNED: ${{ needs.build.outputs.signed }}
         run: |
-          if [ "$SIGNED" != true ]; then
-            echo "Configure the four signing secrets before publishing a release."
-            exit 1
-          fi
+          test "$SIGNED" = true
+
       - uses: actions/download-artifact@v4
         with:
           pattern: Download-Social-Video-V6-*
           merge-multiple: true
           path: artifact
-      - name: Publish versioned APK
+
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
           gh release create "v$VERSION" artifact/*.apk \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Download Social Video v$VERSION" --generate-notes
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Download Social Video v$VERSION" \
+            --generate-notes
