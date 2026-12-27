@@ -1,5 +1,4 @@
-
-name: Build VideoGrab APK V3
+name: Build VideoGrab APK V4
 
 "on": [push, workflow_dispatch]
 
@@ -19,6 +18,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
@@ -29,25 +32,15 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Find and extract V3 ZIP
-        shell: bash
+      - name: Extract V4 project
         run: |
-          ls -lb
-
-          ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*v3*.zip' | head -n 1)
-
-          if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: V3 ZIP file not found!"
-            exit 1
-          fi
-
-          echo "Using ZIP: $ZIP_FILE"
-
+          test -f VideoGrab-Android-Source-v4.zip
           mkdir -p source
-          unzip -o "$ZIP_FILE" -d source
+          unzip -o VideoGrab-Android-Source-v4.zip -d source
 
-          test -f source/app/build.gradle
-          grep -Eq 'versionCode[[:space:]]+3' source/app/build.gradle
+      - name: Verify and bundle official engine
+        working-directory: source
+        run: python3 tools/prepare_engine.py
 
       - name: Build APK
         working-directory: source
@@ -56,6 +49,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: VideoGrab-APK-V3
+          name: VideoGrab-APK-V4
           path: source/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
