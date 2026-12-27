@@ -29,10 +29,25 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract project
+      - name: Find and extract ZIP
+        shell: bash
         run: |
+          ls -lb
+          ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*v2*.zip' | head -n 1)
+
+          if [ -z "$ZIP_FILE" ]; then
+            ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*.zip' | head -n 1)
+          fi
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "No ZIP file found"
+            exit 1
+          fi
+
+          echo "Using ZIP: $ZIP_FILE"
           mkdir -p source
-          unzip -o VideoGrab-Android-Source-v2.zip -d source
+          unzip -o "$ZIP_FILE" -d source
+          test -f source/app/src/main/java/com/videograb/local/VideoLink.java
 
       - name: Build APK
         working-directory: source
