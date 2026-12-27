@@ -1,6 +1,13 @@
-name: Build VideoGrab APK V4
+name: Build Download Social Video V5
 
-"on": [push, workflow_dispatch]
+"on":
+  push:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publish a signed public release (requires signing secrets)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -9,7 +16,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-
+    outputs:
+      signed: ${{ steps.signing.outputs.signed }}
+      version: ${{ steps.project.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
@@ -32,23 +41,94 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract V4 project
+      - name: Extract V5 project
+        id: project
         run: |
-          test -f VideoGrab-Android-Source-v4.zip
+          test -f VideoGrab-Android-Source-v5.zip
           mkdir -p source
-          unzip -o VideoGrab-Android-Source-v4.zip -d source
+          unzip -o VideoGrab-Android-Source-v5.zip -d source
+          VERSION=$(sed -n "s/^[[:space:]]*versionName '\\([^']*\\)'.*/\\1/p" source/app/build.gradle)
+          test -n "$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Verify and bundle official engine
         working-directory: source
         run: python3 tools/prepare_engine.py
 
+      - name: Configure optional stable signing
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.VIDEOGRAB_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.VIDEOGRAB_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.VIDEOGRAB_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.VIDEOGRAB_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            umask 077
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/videograb.jks"
+            test -s "$RUNNER_TEMP/videograb.jks"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          elif [ -n "$KEYSTORE_BASE64$STORE_PASSWORD$KEY_ALIAS$KEY_PASSWORD" ]; then
+            echo "All four signing secrets must be set."
+            exit 1
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "Building debug APK only. A stable signing key is required for publishable updates."
+          fi
+
       - name: Build APK
         working-directory: source
-        run: gradle --no-daemon :app:assembleDebug
+        env:
+          SIGNED: ${{ steps.signing.outputs.signed }}
+          VIDEOGRAB_STORE_PASSWORD: ${{ secrets.VIDEOGRAB_STORE_PASSWORD }}
+          VIDEOGRAB_KEY_ALIAS: ${{ secrets.VIDEOGRAB_KEY_ALIAS }}
+          VIDEOGRAB_KEY_PASSWORD: ${{ secrets.VIDEOGRAB_KEY_PASSWORD }}
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/artifact"
+          if [ "$SIGNED" = true ]; then
+            export VIDEOGRAB_KEYSTORE="$RUNNER_TEMP/videograb.jks"
+            gradle --no-daemon :app:assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/artifact/VideoGrab.apk"
+          else
+            gradle --no-daemon :app:assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/artifact/VideoGrab.apk"
+          fi
+
+      - name: Delete temporary signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/videograb.jks"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: VideoGrab-APK-V4
-          path: source/app/build/outputs/apk/debug/app-debug.apk
+          name: Download-Social-Video-APK-V5
+          path: artifact/VideoGrab.apk
           if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Require stable signing
+        env:
+          SIGNED: ${{ needs.build.outputs.signed }}
+        run: |
+          if [ "$SIGNED" != true ]; then
+            echo "Configure the four signing secrets before publishing a release."
+            exit 1
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: Download-Social-Video-APK-V5
+          path: artifact
+      - name: Publish versioned APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          gh release create "v$VERSION" artifact/VideoGrab.apk \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Download Social Video v$VERSION" --generate-notes
