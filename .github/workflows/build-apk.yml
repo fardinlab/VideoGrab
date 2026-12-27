@@ -1,5 +1,5 @@
 
-name: Build VideoGrab APK
+name: Build VideoGrab APK V3
 
 "on": [push, workflow_dispatch]
 
@@ -29,25 +29,25 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Find and extract ZIP
+      - name: Find and extract V3 ZIP
         shell: bash
         run: |
           ls -lb
-          ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*v2*.zip' | head -n 1)
+
+          ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*v3*.zip' | head -n 1)
 
           if [ -z "$ZIP_FILE" ]; then
-            ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*.zip' | head -n 1)
-          fi
-
-          if [ -z "$ZIP_FILE" ]; then
-            echo "No ZIP file found"
+            echo "ERROR: V3 ZIP file not found!"
             exit 1
           fi
 
           echo "Using ZIP: $ZIP_FILE"
+
           mkdir -p source
           unzip -o "$ZIP_FILE" -d source
-          test -f source/app/src/main/java/com/videograb/local/VideoLink.java
+
+          test -f source/app/build.gradle
+          grep -Eq 'versionCode[[:space:]]+3' source/app/build.gradle
 
       - name: Build APK
         working-directory: source
@@ -56,5 +56,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: VideoGrab-APK-V2
+          name: VideoGrab-APK-V3
           path: source/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
