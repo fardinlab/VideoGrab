@@ -1,4 +1,4 @@
-name: Build Download Social Video V7
+name: Build Download Social Video V8
 
 "on":
   push: {}
@@ -41,15 +41,19 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract V7 project
+      - name: Extract V8 project
         id: project
         run: |
-          test -f VideoGrab-Android-Source-v7.zip
+          test -f VideoGrab-Android-Source-v8.zip
           mkdir -p source
-          unzip -o VideoGrab-Android-Source-v7.zip -d source
+          unzip -o VideoGrab-Android-Source-v8.zip -d source
           VERSION=$(sed -n "s/^[[:space:]]*versionName '\\([^']*\\)'.*/\\1/p" source/app/build.gradle)
           test -n "$VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Test URL parsing, queue and download metrics
+        working-directory: source
+        run: bash tools/test_logic.sh
 
       - name: Verify and bundle official engine
         working-directory: source
@@ -105,28 +109,28 @@ jobs:
       - name: Upload ARM64 APK (most modern phones)
         uses: actions/upload-artifact@v4
         with:
-          name: Download-Social-Video-V7-arm64
+          name: Download-Social-Video-V8-arm64
           path: artifact/VideoGrab-arm64-v8a.apk
           if-no-files-found: error
 
       - name: Upload ARMv7 APK
         uses: actions/upload-artifact@v4
         with:
-          name: Download-Social-Video-V7-armv7
+          name: Download-Social-Video-V8-armv7
           path: artifact/VideoGrab-armeabi-v7a.apk
           if-no-files-found: error
 
       - name: Upload x86-64 APK
         uses: actions/upload-artifact@v4
         with:
-          name: Download-Social-Video-V7-x86-64
+          name: Download-Social-Video-V8-x86-64
           path: artifact/VideoGrab-x86_64.apk
           if-no-files-found: error
 
       - name: Upload universal APK
         uses: actions/upload-artifact@v4
         with:
-          name: Download-Social-Video-V7-universal
+          name: Download-Social-Video-V8-universal
           path: artifact/VideoGrab.apk
           if-no-files-found: error
 
@@ -147,7 +151,7 @@ jobs:
           fi
       - uses: actions/download-artifact@v4
         with:
-          pattern: Download-Social-Video-V7-*
+          pattern: Download-Social-Video-V8-*
           merge-multiple: true
           path: artifact
       - name: Publish versioned APK
