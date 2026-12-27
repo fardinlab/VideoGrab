@@ -10,6 +10,18 @@ name: Build Download Social Video V5
         default: false
 
 permissions:
+name: Build Download Social Video V6
+
+"on":
+  push:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publish a signed public release (requires signing secrets)"
+        type: boolean
+        default: false
+
+permissions:
   contents: read
 
 jobs:
@@ -41,12 +53,12 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract V5 project
+      - name: Extract V6 project
         id: project
         run: |
-          test -f VideoGrab-Android-Source-v5.zip
+          test -f VideoGrab-Android-Source-v6.zip
           mkdir -p source
-          unzip -o VideoGrab-Android-Source-v5.zip -d source
+          unzip -o VideoGrab-Android-Source-v6.zip -d source
           VERSION=$(sed -n "s/^[[:space:]]*versionName '\\([^']*\\)'.*/\\1/p" source/app/build.gradle)
           test -n "$VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -88,20 +100,45 @@ jobs:
           if [ "$SIGNED" = true ]; then
             export VIDEOGRAB_KEYSTORE="$RUNNER_TEMP/videograb.jks"
             gradle --no-daemon :app:assembleRelease
-            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/artifact/VideoGrab.apk"
+            MODE=release
           else
             gradle --no-daemon :app:assembleDebug
-            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/artifact/VideoGrab.apk"
+            MODE=debug
           fi
+          python3 tools/collect_apks.py "app/build/outputs/apk/$MODE" "$GITHUB_WORKSPACE/artifact"
+          ls -lh "$GITHUB_WORKSPACE/artifact"
+          # Print APK sizes for selecting the right phone-specific file.
+          du -h "$GITHUB_WORKSPACE/artifact/"*.apk
 
       - name: Delete temporary signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/videograb.jks"
 
-      - name: Upload APK
+      - name: Upload ARM64 APK (most modern phones)
         uses: actions/upload-artifact@v4
         with:
-          name: Download-Social-Video-APK-V5
+          name: Download-Social-Video-V6-arm64
+          path: artifact/VideoGrab-arm64-v8a.apk
+          if-no-files-found: error
+
+      - name: Upload ARMv7 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Download-Social-Video-V6-armv7
+          path: artifact/VideoGrab-armeabi-v7a.apk
+          if-no-files-found: error
+
+      - name: Upload x86-64 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Download-Social-Video-V6-x86-64
+          path: artifact/VideoGrab-x86_64.apk
+          if-no-files-found: error
+
+      - name: Upload universal APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Download-Social-Video-V6-universal
           path: artifact/VideoGrab.apk
           if-no-files-found: error
 
@@ -122,13 +159,14 @@ jobs:
           fi
       - uses: actions/download-artifact@v4
         with:
-          name: Download-Social-Video-APK-V5
+          pattern: Download-Social-Video-V6-*
+          merge-multiple: true
           path: artifact
       - name: Publish versioned APK
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          gh release create "v$VERSION" artifact/VideoGrab.apk \
+          gh release create "v$VERSION" artifact/*.apk \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Download Social Video v$VERSION" --generate-notes
