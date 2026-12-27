@@ -32,7 +32,7 @@ jobs:
       - name: Extract project
         run: |
           mkdir -p source
-          unzip -o VideoGrab-Android-Source.zip -d source
+          unzip -o VideoGrab-Android-Source-v2.zip -d source
 
       - name: Build APK
         working-directory: source
@@ -41,5 +41,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: VideoGrab-APK
+          name: VideoGrab-APK-V2
           path: source/app/build/outputs/apk/debug/app-debug.apk
