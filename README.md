@@ -1,1 +1,207 @@
-# VideoGrab
+
+<div align="center">
+
+# 🎬 Download Social Video
+
+**Save Videos. Watch Anytime.**
+
+[![Version](https://img.shields.io/github/v/release/fardinlab/VideoGrab?style=for-the-badge&color=00D98B)](https://github.com/fardinlab/VideoGrab/releases/latest)
+[![Android](https://img.shields.io/badge/Android-10%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/fardinlab/VideoGrab/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/fardinlab/VideoGrab/total?style=for-the-badge&color=00D98B)](https://github.com/fardinlab/VideoGrab/releases)
+[![GitHub Stars](https://img.shields.io/github/stars/fardinlab/VideoGrab?style=for-the-badge&color=gold)](https://github.com/fardinlab/VideoGrab/stargazers)
+
+### Developed by Fardin Sagor 🇧🇩
+
+[![Download APK](https://img.shields.io/badge/DOWNLOAD-LATEST_APK-00D98B?style=for-the-badge&logo=android&logoColor=white)](https://github.com/fardinlab/VideoGrab/releases/latest)
+
+</div>
+
+---
+
+## 📱 About
+
+**Download Social Video** is a modern Android video downloader that allows users to save authorized videos directly to their devices.
+
+Featuring a premium dark emerald interface, smart video preview, background downloads, a built-in video player and automatic update checks.
+
+No separate downloader server or paid API key required.
+
+---
+
+## 🌐 Supported Platforms
+
+| Platform | Support |
+|---|---|
+| YouTube | ✅ |
+| Facebook | ✅ |
+| Instagram | ✅ |
+| TikTok | ✅ |
+| Compatible video websites | ✅ |
+
+Support depends on video availability and platform restrictions.
+
+---
+
+## ✨ Features
+
+- Up to 1 GB video downloads
+- Original and HD video quality
+- Batch download of up to 20 links
+- Smart Paste
+- Video preview and estimated file size
+- Live download speed
+- Estimated remaining time
+- Background downloading
+- Download notifications
+- Pause, resume and cancel controls
+- Wi-Fi Only mode
+- Automatic pause when Wi-Fi disconnects
+- Resume when Wi-Fi returns, where supported
+- Built-in video player
+- Download history
+- Rename downloaded videos
+- Duplicate video detection
+- Storage information
+- Bengali and English languages
+- Automatic app update checks
+- In-app APK update installation with confirmation
+- Premium dark green gradient UI
+
+---
+
+## 📥 Download APK
+
+[**⬇️ Download Latest Version**](https://github.com/fardinlab/VideoGrab/releases/latest)
+
+Choose the compatible APK from the release assets.
+
+| Architecture | Recommended Device |
+|---|---|
+| ARM64 | Most modern Android phones |
+| ARMv7 | Older 32-bit Android phones |
+| x86_64 | Compatible emulators and devices |
+| Universal | All included architectures |
+
+**ARM64 is recommended for most modern Android users.**
+
+---
+
+## 📲 Installation Guide
+
+1. Download the compatible APK.
+2. Open the downloaded APK.
+3. Allow installation from the download source if Android requests permission.
+4. Confirm installation.
+5. Open Download Social Video.
+6. Allow notifications for download progress and update alerts.
+
+---
+
+## 🎬 How to Use
+
+1. Copy an authorized video URL.
+2. Open the application.
+3. Tap Paste.
+4. Preview the video details.
+5. Select your preferred video quality.
+6. Confirm you have permission to download the video.
+7. Tap Download Video.
+
+Downloaded videos are saved in:
+
+`Downloads/VideoGrab/`
+
+---
+
+## 🇧🇩 বাংলা নির্দেশনা
+
+- GitHub Releases থেকে APK ডাউনলোড করুন।
+- অ্যাপটি ইনস্টল করুন।
+- অনুমোদিত ভিডিওর লিংক কপি করে Paste করুন।
+- ভিডিওর Quality নির্বাচন করুন।
+- Download Video বাটনে ক্লিক করুন।
+- Batch Download দিয়ে একাধিক ভিডিও ডাউনলোড করুন।
+- Settings থেকে বাংলা ভাষা এবং Wi-Fi Only Mode চালু করুন।
+
+---
+
+## 🔄 Automatic Updates
+
+The application automatically checks GitHub Releases for new versions.
+
+When an update is available, users can download the new APK directly from the app and confirm installation.
+
+Updates require the same application signing key.
+
+---
+
+## ⚙️ System Requirements
+
+| Requirement | Details |
+|---|---|
+| Operating System | Android 10 or higher |
+| Internet | Wi-Fi or Mobile Data |
+| Maximum Video Size | 1 GB |
+| Language | English and Bengali |
+| Recommended Free Storage | 3–4 GB for large downloads |
+
+---
+
+## 🔐 Privacy & Limitations
+
+- Downloads are processed directly on the user's device.
+- Download history is stored locally.
+- No separate downloader hosting is required.
+- Only download content you own or have permission to download.
+- Private, expired, login-restricted or DRM-protected videos may not be supported.
+- Facebook Story downloads are not guaranteed.
+- Download size, speed and remaining time may be estimates.
+- Pause and resume availability depends on the video source.
+
+This application is not affiliated with YouTube, Facebook, Instagram, TikTok or their respective owners.
+
+---
+
+## 🛠️ Technologies
+
+- Android SDK
+- Java
+- Gradle
+- GitHub Actions
+- yt-dlp
+- youtubedl-android
+- FFmpeg
+
+Third-party components are subject to their respective licenses.
+
+---
+
+## 🐛 Bug Reports & Suggestions
+
+[Report an Issue](https://github.com/fardinlab/VideoGrab/issues)
+
+Your feedback helps improve the application.
+
+---
+
+## 👨‍💻 Developer
+
+**Fardin Sagor**
+
+Bangladesh 🇧🇩
+
+[![GitHub](https://img.shields.io/badge/GitHub-fardinlab-181717?style=for-the-badge&logo=github)](https://github.com/fardinlab)
+
+---
+
+<div align="center">
+
+### 💚 Made in Bangladesh
+
+**Download Social Video**
+
+Developed by Fardin Sagor
+
+⭐ Star this repository if you like this project.
+
+</div>
