@@ -1,4 +1,4 @@
-name: Build Download Social Video V8
+name: Build Download Social Video V9
 
 "on":
   push: {}
@@ -41,17 +41,24 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract V8 project
+      - name: Extract V9 project
         id: project
         run: |
-          test -f VideoGrab-Android-Source-v8.zip
+          test -f VideoGrab-Android-Source-v9.zip
           mkdir -p source
-          unzip -o VideoGrab-Android-Source-v8.zip -d source
+          unzip -o VideoGrab-Android-Source-v9.zip -d source
           VERSION=$(sed -n "s/^[[:space:]]*versionName '\\([^']*\\)'.*/\\1/p" source/app/build.gradle)
           test -n "$VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Test URL parsing, queue and download metrics
+      - name: Ensure FFmpeg is available for codec tests
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+
+      - name: Test URL parsing, queue, metrics and codec policy
         working-directory: source
         run: bash tools/test_logic.sh
 
@@ -109,28 +116,28 @@ jobs:
       - name: Upload ARM64 APK (most modern phones)
         uses: actions/upload-artifact@v4
         with:
-          name: Download-Social-Video-V8-arm64
+          name: Download-Social-Video-V9-arm64
           path: artifact/VideoGrab-arm64-v8a.apk
           if-no-files-found: error
 
       - name: Upload ARMv7 APK
         uses: actions/upload-artifact@v4
         with:
-          name: Download-Social-Video-V8-armv7
+          name: Download-Social-Video-V9-armv7
           path: artifact/VideoGrab-armeabi-v7a.apk
           if-no-files-found: error
 
       - name: Upload x86-64 APK
         uses: actions/upload-artifact@v4
         with:
-          name: Download-Social-Video-V8-x86-64
+          name: Download-Social-Video-V9-x86-64
           path: artifact/VideoGrab-x86_64.apk
           if-no-files-found: error
 
       - name: Upload universal APK
         uses: actions/upload-artifact@v4
         with:
-          name: Download-Social-Video-V8-universal
+          name: Download-Social-Video-V9-universal
           path: artifact/VideoGrab.apk
           if-no-files-found: error
 
@@ -151,7 +158,7 @@ jobs:
           fi
       - uses: actions/download-artifact@v4
         with:
-          pattern: Download-Social-Video-V8-*
+          pattern: Download-Social-Video-V9-*
           merge-multiple: true
           path: artifact
       - name: Publish versioned APK

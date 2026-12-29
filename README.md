@@ -44,7 +44,8 @@ Support depends on video availability and platform restrictions.
 
 ## ✨ Features
 
-- Up to 1 GB video downloads
+- No app-imposed video size limit (device storage and system limits still apply)
+- Editing-friendly MP4 output with H.264/AVC video and AAC audio (when audio is present)
 - Original and HD video quality
 - Batch download of up to 20 links
 - Smart Paste
@@ -141,9 +142,9 @@ Updates require the same application signing key.
 |---|---|
 | Operating System | Android 10 or higher |
 | Internet | Wi-Fi or Mobile Data |
-| Maximum Video Size | 1 GB |
+| Maximum Video Size | No app-imposed limit |
 | Language | English and Bengali |
-| Recommended Free Storage | 3–4 GB for large downloads |
+| Recommended Free Storage | Enough for source streams, conversion and the saved MP4 |
 
 ---
 
@@ -155,7 +156,8 @@ Updates require the same application signing key.
 - Only download content you own or have permission to download.
 - Private, expired, login-restricted or DRM-protected videos may not be supported.
 - Facebook Story downloads are not guaranteed.
-- Download size, speed and remaining time may be estimates.
+- Download size, speed and remaining time may be estimates. Preview size refers to the source; the final MP4 may be larger after conversion.
+- Incompatible codecs (AV1, VP9, etc.) are converted locally to H.264/AAC MP4; compatible streams are reused when possible. Conversion can take time, and high-resolution files may exceed an editor's device-specific capabilities. Existing downloads are unchanged.
 - Pause and resume availability depends on the video source.
 
 This application is not affiliated with YouTube, Facebook, Instagram, TikTok or their respective owners.
