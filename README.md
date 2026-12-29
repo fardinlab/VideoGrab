@@ -48,7 +48,8 @@ Support depends on video availability and platform restrictions.
 - Editing-friendly MP4 output with H.264/AVC video and AAC audio (when audio is present)
 - Original and HD video quality
 - Batch download of up to 20 links
-- Smart Paste
+- Smart Paste with automatic video preview
+- Emerald gradient reading animation and download enabled only after a successful preview
 - Video preview and estimated file size
 - Live download speed
 - Estimated remaining time
@@ -103,10 +104,9 @@ Choose the compatible APK from the release assets.
 1. Copy an authorized video URL.
 2. Open the application.
 3. Tap Paste.
-4. Preview the video details.
-5. Select your preferred video quality.
-6. Confirm you have permission to download the video.
-7. Tap Download Video.
+4. Select your preferred video quality.
+5. Wait for the automatic preview to finish; retry if it fails.
+6. Tap Download Video when it becomes available. Only download authorized content.
 
 Downloaded videos are saved in:
 
@@ -119,7 +119,7 @@ Downloaded videos are saved in:
 - GitHub Releases থেকে APK ডাউনলোড করুন।
 - অ্যাপটি ইনস্টল করুন।
 - অনুমোদিত ভিডিওর লিংক কপি করে Paste করুন।
-- ভিডিওর Quality নির্বাচন করুন।
+- ভিডিওর Quality নির্বাচন করে স্বয়ংক্রিয় Preview শেষ হওয়া পর্যন্ত অপেক্ষা করুন।
 - Download Video বাটনে ক্লিক করুন।
 - Batch Download দিয়ে একাধিক ভিডিও ডাউনলোড করুন।
 - Settings থেকে বাংলা ভাষা এবং Wi-Fi Only Mode চালু করুন।
