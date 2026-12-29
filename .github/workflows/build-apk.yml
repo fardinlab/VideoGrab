@@ -1,4 +1,4 @@
-name: Build Download Social Video V9
+name: Build Download Social Video V10
 
 "on":
   push: {}
@@ -19,6 +19,7 @@ jobs:
     outputs:
       signed: ${{ steps.signing.outputs.signed }}
       version: ${{ steps.project.outputs.version }}
+      version_code: ${{ steps.project.outputs.version_code }}
     steps:
       - uses: actions/checkout@v4
 
@@ -41,15 +42,18 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract V9 project
+      - name: Extract V10 project
         id: project
         run: |
-          test -f VideoGrab-Android-Source-v9.zip
+          test -f VideoGrab-Android-Source-v10.zip
           mkdir -p source
-          unzip -o VideoGrab-Android-Source-v9.zip -d source
+          unzip -o VideoGrab-Android-Source-v10.zip -d source
           VERSION=$(sed -n "s/^[[:space:]]*versionName '\\([^']*\\)'.*/\\1/p" source/app/build.gradle)
           test -n "$VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          VERSION_CODE=$(awk '$1 == "versionCode" {print $2; exit}' source/app/build.gradle)
+          [[ "$VERSION_CODE" =~ ^[0-9]+$ ]]
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
 
       - name: Ensure FFmpeg is available for codec tests
         run: |
@@ -58,7 +62,7 @@ jobs:
             sudo apt-get install -y ffmpeg
           fi
 
-      - name: Test URL parsing, queue, metrics and codec policy
+      - name: Test URL parsing, queue, metrics, codec policy and updates
         working-directory: source
         run: bash tools/test_logic.sh
 
@@ -109,6 +113,13 @@ jobs:
           # Print APK sizes for selecting the right phone-specific file.
           du -h "$GITHUB_WORKSPACE/artifact/"*.apk
 
+      - name: Generate release update manifest
+        working-directory: source
+        env:
+          VERSION: ${{ steps.project.outputs.version }}
+          VERSION_CODE: ${{ steps.project.outputs.version_code }}
+        run: python3 tools/generate_update_manifest.py "$GITHUB_WORKSPACE/artifact" "$VERSION" "$VERSION_CODE"
+
       - name: Delete temporary signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/videograb.jks"
@@ -116,29 +127,36 @@ jobs:
       - name: Upload ARM64 APK (most modern phones)
         uses: actions/upload-artifact@v4
         with:
-          name: Download-Social-Video-V9-arm64
+          name: Download-Social-Video-V10-arm64
           path: artifact/VideoGrab-arm64-v8a.apk
           if-no-files-found: error
 
       - name: Upload ARMv7 APK
         uses: actions/upload-artifact@v4
         with:
-          name: Download-Social-Video-V9-armv7
+          name: Download-Social-Video-V10-armv7
           path: artifact/VideoGrab-armeabi-v7a.apk
           if-no-files-found: error
 
       - name: Upload x86-64 APK
         uses: actions/upload-artifact@v4
         with:
-          name: Download-Social-Video-V9-x86-64
+          name: Download-Social-Video-V10-x86-64
           path: artifact/VideoGrab-x86_64.apk
           if-no-files-found: error
 
       - name: Upload universal APK
         uses: actions/upload-artifact@v4
         with:
-          name: Download-Social-Video-V9-universal
+          name: Download-Social-Video-V10-universal
           path: artifact/VideoGrab.apk
+          if-no-files-found: error
+
+      - name: Upload update metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: Download-Social-Video-V10-update-manifest
+          path: artifact/update.json
           if-no-files-found: error
 
   publish:
@@ -158,7 +176,7 @@ jobs:
           fi
       - uses: actions/download-artifact@v4
         with:
-          pattern: Download-Social-Video-V9-*
+          pattern: Download-Social-Video-V10-*
           merge-multiple: true
           path: artifact
       - name: Publish versioned APK
@@ -166,6 +184,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          gh release create "v$VERSION" artifact/*.apk \
+          gh release create "v$VERSION" artifact/*.apk artifact/update.json \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Download Social Video v$VERSION" --generate-notes

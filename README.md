@@ -128,11 +128,13 @@ Downloaded videos are saved in:
 
 ## 🔄 Automatic Updates
 
-The application automatically checks GitHub Releases for new versions.
+Starting with Version 1.9, the application checks the static `update.json` attached to the latest public release rather than using the GitHub REST API. Checks run on app launch and every five minutes while the app is open. Settings also has a manual update check and a link to official releases.
 
 When an update is available, users can download the new APK directly from the app and confirm installation.
 
-Updates require the same application signing key.
+The release workflow automatically generates and publishes `update.json` with the APK sizes and SHA-256 hashes. The updater verifies the hash, package, newer version code and same application signing key before requesting Android installation confirmation.
+
+If an older version is affected by GitHub API rate limiting, install Version 1.9 from the official release once to switch to the new updater. Network availability and Android notification/installation permissions still apply.
 
 ---
 
