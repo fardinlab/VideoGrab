@@ -1,4 +1,4 @@
-name: Build Download Social Video V12
+name: Build Download Social Video V13
 
 "on":
   push: {}
@@ -42,12 +42,12 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract V12 project
+      - name: Extract V13 project
         id: project
         run: |
-          test -f VideoGrab-Android-Source-v12.zip
+          test -f VideoGrab-Android-Source-v13.zip
           mkdir -p source
-          unzip -o VideoGrab-Android-Source-v12.zip -d source
+          unzip -o VideoGrab-Android-Source-v13.zip -d source
           VERSION=$(sed -n "s/^[[:space:]]*versionName '\\([^']*\\)'.*/\\1/p" source/app/build.gradle)
           test -n "$VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -131,41 +131,41 @@ jobs:
       - name: Upload ARM64 APK (most modern phones)
         uses: actions/upload-artifact@v4
         with:
-          name: Download-Social-Video-V12-arm64
+          name: Download-Social-Video-V13-arm64
           path: artifact/VideoGrab-arm64-v8a.apk
           if-no-files-found: error
 
       - name: Upload ARMv7 APK
         uses: actions/upload-artifact@v4
         with:
-          name: Download-Social-Video-V12-armv7
+          name: Download-Social-Video-V13-armv7
           path: artifact/VideoGrab-armeabi-v7a.apk
           if-no-files-found: error
 
       - name: Upload x86-64 APK
         uses: actions/upload-artifact@v4
         with:
-          name: Download-Social-Video-V12-x86-64
+          name: Download-Social-Video-V13-x86-64
           path: artifact/VideoGrab-x86_64.apk
           if-no-files-found: error
 
       - name: Upload universal APK
         uses: actions/upload-artifact@v4
         with:
-          name: Download-Social-Video-V12-universal
+          name: Download-Social-Video-V13-universal
           path: artifact/VideoGrab.apk
           if-no-files-found: error
 
       - name: Upload update metadata
         uses: actions/upload-artifact@v4
         with:
-          name: Download-Social-Video-V12-update-manifest
+          name: Download-Social-Video-V13-update-manifest
           path: artifact/update.json
           if-no-files-found: error
 
   publish:
-    # Developer-approved one-time automatic publication of V12; future versions remain manual.
-    if: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish_release) || (github.event_name == 'push' && needs.build.outputs.version == '1.11' && needs.build.outputs.version_code == '12')) }}
+    # Developer-approved one-time automatic publication of V13; future versions remain manual.
+    if: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish_release) || (github.event_name == 'push' && needs.build.outputs.version == '1.12' && needs.build.outputs.version_code == '13')) }}
     needs: build
     concurrency:
       group: release-${{ needs.build.outputs.version }}
@@ -184,7 +184,7 @@ jobs:
           fi
       - uses: actions/download-artifact@v4
         with:
-          pattern: Download-Social-Video-V12-*
+          pattern: Download-Social-Video-V13-*
           merge-multiple: true
           path: artifact
       - name: Publish versioned APK
