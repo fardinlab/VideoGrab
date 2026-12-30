@@ -71,11 +71,11 @@ Support depends on video availability and platform restrictions.
 
 ---
 
-## 🔄 Media Converter (V12)
+## 🔄 Media Converter (V13)
 
 Choose **Converter** from the bottom navigation, select a local video or WebP/GIF, choose MP4, MOV, MKV, WebM, AVI, M4V, animated WebP or GIF, and tap **Convert & save**. All conversion runs on the device; the original file is unchanged.
 
-Smart conversion copies compatible streams without changing their quality. When re-encoding is needed, best-quality settings avoid intentional resizing or frame-rate reduction where supported; optional lossless video encoding may increase size and reduce player compatibility. WebP and GIF cannot store audio; GIF has a limited color palette. Static WebP becomes a one-second silent video. Animated WebP preserves frame timing where the target permits it.
+Smart conversion copies compatible streams without changing their quality. The V13 quality fix correctly composites transparent graphics (including ProRes 4444) onto black for MP4, instead of revealing hidden RGB pixels. High quality uses H.264/AVC 8-bit for broad phone/editor compatibility and avoids intentional downscaling or frame-rate reduction; odd dimensions may be padded by one pixel. Maximum sharpness uses lossless encoding where supported and may produce larger files or reduce player compatibility. MP4 output does not preserve transparency. Compatible MOV streams, including ProRes, can be copied without re-encoding. WebP and GIF cannot store audio; GIF has a limited color palette. Static WebP becomes a one-second silent video. Animated WebP preserves frame timing where the target permits it.
 
 Conversion progress, cancellation, completion notifications, and Open/Share are available. Files are saved in `Downloads/VideoGrab/Converted/`. Large jobs may require substantial temporary storage and memory.
 
