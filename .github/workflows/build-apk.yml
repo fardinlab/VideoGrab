@@ -164,7 +164,8 @@ jobs:
           if-no-files-found: error
 
   publish:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release && github.ref == 'refs/heads/main' }}
+    # Developer-approved one-time automatic publication of V12; future versions remain manual.
+    if: ${{ github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish_release) || (github.event_name == 'push' && needs.build.outputs.version == '1.11' && needs.build.outputs.version_code == '12')) }}
     needs: build
     concurrency:
       group: release-${{ needs.build.outputs.version }}
