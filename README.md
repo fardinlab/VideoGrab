@@ -79,6 +79,9 @@ Smart conversion copies compatible streams without changing their quality. The V
 
 Conversion progress, cancellation, completion notifications, and Open/Share are available. Files are saved in `Downloads/VideoGrab/Converted/`. Large jobs may require substantial temporary storage and memory.
 
+## AI Detect Remove — Image Metadata Cleaner (V15)
+The left Home crystal tile opens an offline image metadata utility. Choose a JPEG, PNG, or WebP (up to 24 MiB, subject to memory); cleaning starts automatically and a preview appears below with the original resolution, sizes, and removed metadata categories. Save a separate copy to `Downloads/VideoGrab/Images/`. No image is uploaded, resized, or re-encoded. Recognized EXIF, XMP, text/comments, and embedded credentials are removed from the new copy; color profiles and needed orientation information are retained. Some files have no removable metadata; unsupported or malformed containers fail without changing the original. This does not determine whether an image is AI-generated or guarantee that any AI detector or platform will stop recognizing it. Keep original credentials and accurately disclose AI edits. No camera metadata is fabricated.
+
 ## Image Converter (V14)
 
 Touch **Image Converter** on the Home crystal display. Pick a static image or several images, a PDF, DOCX, PPTX, or TXT. Images and PDF can be converted into PNG, JPG, WebP, BMP, PDF, PPTX, or DOCX. Multipage images are saved as a ZIP; Office output contains one rendered page image per slide/page, not editable text. PDF pages render at 216 dpi (memory permitting). DOCX/PPTX/TXT can be exported to TXT or text-only PDF; original Office formatting, images and charts are not reconstructed. Password-protected PDFs, legacy Office formats, and unsupported image codecs are not supported. All conversion runs locally; files are saved in `Downloads/VideoGrab/Documents/`. Keep the converter screen open while processing. 
